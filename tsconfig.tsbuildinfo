@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/bootoverlay.tsx","./src/components/canvas3d.tsx","./src/components/hudframe.tsx","./src/components/projectmodal.tsx","./src/components/stageviewport.tsx","./src/data/portfoliodata.ts","./src/three/spatialengine.ts","./src/three/formations.ts","./src/utils/sound.ts"],"version":"5.8.3"}

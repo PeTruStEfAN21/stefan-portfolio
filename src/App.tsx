@@ -5,6 +5,7 @@ import { BootOverlay } from './components/BootOverlay';
 import { BottomTelemetryBar, RightStageRail, TopHud } from './components/HudFrame';
 import { StageViewport } from './components/StageViewport';
 import { ProjectModal } from './components/ProjectModal';
+import { CommandTerminal } from './components/CommandTerminal';
 import type { SpatialEngine, TelemetryReadout } from './three/SpatialEngine';
 import { spatialSound } from './utils/sound';
 
@@ -12,13 +13,29 @@ const WHEEL_THRESHOLD = 95;
 const ARCHIVE_EXIT_THRESHOLD = 145;
 const STAGE_LOCK_MS = 740;
 
+function detectInitialLang(): Lang {
+  if (typeof window === 'undefined') return 'en';
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = params.get('lang')?.toLowerCase();
+  if (urlLang === 'ro' || urlLang === 'en') return urlLang;
+  const nav = (navigator.language || '').toLowerCase();
+  return nav.startsWith('ro') ? 'ro' : 'en';
+}
+
+function detectInitialLiteMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
 export function App() {
   const [booted, setBooted] = useState(false);
-  const [lang, setLang] = useState<Lang>('ro');
+  const [lang, setLang] = useState<Lang>(detectInitialLang);
   const [activeStage, setActiveStage] = useState(0);
   const [targetStageFloat, setTargetStageFloat] = useState(0);
   const [scrollLocked, setScrollLocked] = useState(true);
   const [inspectMode, setInspectMode] = useState(false);
+  const [liteMode, setLiteMode] = useState(detectInitialLiteMode);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [chargeRatio, setChargeRatio] = useState(0);
@@ -38,7 +55,18 @@ export function App() {
   const wheelAccumRef = useRef(0);
   const lastWheelTimeRef = useRef(0);
   const freeFloatRef = useRef(0);
-  const touchStartYRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{
+    x: number;
+    y: number;
+    scrollCard: HTMLElement | null;
+    startedAtTop: boolean;
+    startedAtBottom: boolean;
+  } | null>(null);
+
+  // Sync html lang attribute cleanly when user switches RO / EN
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const jumpToStage = useCallback((nextIdx: number) => {
     const clamped = Math.max(0, Math.min(STAGES.length - 1, nextIdx));
@@ -66,13 +94,11 @@ export function App() {
     [jumpToStage]
   );
 
-  // Wheel & Touch Choreographed Scroll-Lock Engine
+  // Wheel, Smart Mobile Touch & Keyboard Engine
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
-      // 1. Inside Case-Study Modal: allow native scrolling
-      if (selectedProject) return;
+      if (selectedProject || terminalOpen) return;
 
-      // 2. Inside 3D Free-Orbit Inspection Mode: zoom camera
       if (inspectMode) {
         e.preventDefault();
         engineRef.current?.zoomOrbit(e.deltaY);
@@ -82,8 +108,7 @@ export function App() {
       const now = performance.now();
       const currentIdx = activeStageRef.current;
 
-      // 3. Inside Stage 10 (Complete Engineering Archive): scroll internal container naturally,
-      //    only exiting when pulling past top or bottom boundary deliberately.
+      // Inside Stage 10 (Complete Engineering Archive): native internal scrolling
       if (currentIdx === 10 && archiveScrollRef.current) {
         const el = archiveScrollRef.current;
         const atTop = el.scrollTop <= 2;
@@ -115,10 +140,9 @@ export function App() {
         return;
       }
 
-      // 4. Cinematic 3D Narrative Stages (0..9 and 11)
+      // Cinematic 3D Narrative Stages (0..9 and 11)
       e.preventDefault();
 
-      // Free continuous scrub mode if user unlocked Stage Lock
       if (!scrollLocked) {
         const nextFloat = Math.max(
           0,
@@ -135,7 +159,6 @@ export function App() {
         return;
       }
 
-      // Stepped Stage-Locked Choreography (absorbs trailing trackpad inertia during lock)
       if (now < lockUntilRef.current) {
         wheelAccumRef.current = 0;
         return;
@@ -146,14 +169,12 @@ export function App() {
       }
       lastWheelTimeRef.current = now;
 
-      // Normalize wheel delta across mouse wheels & high-res trackpads
       const clampedDelta = Math.max(-75, Math.min(75, e.deltaY));
       wheelAccumRef.current += clampedDelta;
 
       const ratio = Math.max(-1, Math.min(1, wheelAccumRef.current / WHEEL_THRESHOLD));
       setChargeRatio(ratio);
 
-      // Subtle live 3D camera & morph anticipation before snapping to next chapter
       const previewFloat = Math.max(
         0,
         Math.min(STAGES.length - 1, currentIdx + ratio * 0.22)
@@ -167,7 +188,6 @@ export function App() {
       }
     };
 
-    // Decay subtle charge preview when user stops scrolling mid-detent
     const decayInterval = window.setInterval(() => {
       if (performance.now() - lastWheelTimeRef.current > 260 && wheelAccumRef.current !== 0) {
         wheelAccumRef.current = 0;
@@ -179,25 +199,56 @@ export function App() {
     }, 180);
 
     const onTouchStart = (e: TouchEvent) => {
-      if (selectedProject || inspectMode) return;
-      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+      if (selectedProject || terminalOpen || inspectMode || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const targetEl = e.target as HTMLElement | null;
+      const scrollCard = targetEl?.closest?.('[data-scrollable-card="true"]') as HTMLElement | null;
+
+      let startedAtTop = true;
+      let startedAtBottom = true;
+      if (scrollCard) {
+        startedAtTop = scrollCard.scrollTop <= 3;
+        startedAtBottom =
+          scrollCard.scrollTop + scrollCard.clientHeight >= scrollCard.scrollHeight - 5;
+      }
+
+      touchStartRef.current = {
+        x: t.clientX,
+        y: t.clientY,
+        scrollCard,
+        startedAtTop,
+        startedAtBottom,
+      };
     };
 
     const onTouchEnd = (e: TouchEvent) => {
-      if (selectedProject || inspectMode || touchStartYRef.current === null) return;
-      const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
-      const diffY = touchStartYRef.current - endY;
-      touchStartYRef.current = null;
+      if (selectedProject || terminalOpen || inspectMode || !touchStartRef.current) return;
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
 
-      if (Math.abs(diffY) < 48) return;
+      const endTouch = e.changedTouches[0];
+      if (!endTouch) return;
+
+      const diffX = endTouch.clientX - start.x;
+      const diffY = start.y - endTouch.clientY;
+
+      // Horizontal swipe outside scrollable chip bars spins the 3D hologram!
+      if (Math.abs(diffX) > Math.abs(diffY) * 1.25 && Math.abs(diffX) > 30 && !start.scrollCard) {
+        engineRef.current?.nudgeSpin(diffX);
+        return;
+      }
+
+      // Vertical swipe advances/rewinds chapter cleanly respecting card internal scroll
+      if (Math.abs(diffY) < 46 || Math.abs(diffY) < Math.abs(diffX)) return;
       if (performance.now() < lockUntilRef.current) return;
 
-      if (activeStageRef.current === 10 && archiveScrollRef.current) {
-        const el = archiveScrollRef.current;
-        const atTop = el.scrollTop <= 2;
-        const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
-        if (diffY > 0 && !atBottom) return;
-        if (diffY < 0 && !atTop) return;
+      if (start.scrollCard) {
+        const nowAtTop = start.scrollCard.scrollTop <= 3;
+        const nowAtBottom =
+          start.scrollCard.scrollTop + start.scrollCard.clientHeight >=
+          start.scrollCard.scrollHeight - 5;
+        if (diffY > 0 && !(start.startedAtBottom && nowAtBottom)) return;
+        if (diffY < 0 && !(start.startedAtTop && nowAtTop)) return;
       }
 
       if (diffY > 0 && activeStageRef.current < STAGES.length - 1) {
@@ -208,7 +259,15 @@ export function App() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (selectedProject) return;
+      // Global Ctrl+K / Cmd+K Terminal Shortcut
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        spatialSound.playTick(920);
+        setTerminalOpen((v) => !v);
+        return;
+      }
+
+      if (selectedProject || terminalOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -244,22 +303,26 @@ export function App() {
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [inspectMode, jumpToStage, scrollLocked, selectedProject]);
+  }, [inspectMode, jumpToStage, scrollLocked, selectedProject, terminalOpen]);
+
+  const currentStageObj = STAGES[activeStage] ?? STAGES[0];
 
   return (
     <div className="relative w-full h-full bg-[#030408] text-slate-100 overflow-hidden select-none">
       {/* Boot Kernel Intro */}
       {!booted && <BootOverlay onComplete={() => setBooted(true)} />}
 
-      {/* Fullscreen Fixed 3D WebGL Spatial Engine */}
+      {/* Fullscreen Fixed 3D WebGL Spatial Engine (with Lite Mode & VDI fallback) */}
       <Canvas3D
         targetStage={targetStageFloat}
         inspectMode={inspectMode}
+        liteMode={liteMode}
+        accentColor={currentStageObj.accent}
         onTelemetry={setTelemetry}
         engineRef={engineRef}
       />
 
-      {/* Subtle Spatial Vignette & Micro-Scanlines (keeps typography ultra-legible) */}
+      {/* Subtle Spatial Vignette & Micro-Scanlines */}
       <div
         className={`fixed inset-0 z-10 pointer-events-none spatial-vignette scanline-overlay transition-opacity duration-500 ${
           inspectMode ? 'opacity-20' : 'opacity-100'
@@ -273,12 +336,20 @@ export function App() {
         lang={lang}
         scrollLocked={scrollLocked}
         inspectMode={inspectMode}
+        liteMode={liteMode}
         soundOn={soundOn}
         onJumpStage={jumpToStage}
         onToggleLang={() => setLang((prev) => (prev === 'ro' ? 'en' : 'ro'))}
         onToggleLock={() => setScrollLocked((prev) => !prev)}
         onToggleInspect={() => setInspectMode((prev) => !prev)}
+        onToggleLite={() => {
+          setLiteMode((prev) => {
+            if (!prev) setInspectMode(false);
+            return !prev;
+          });
+        }}
         onToggleSound={() => setSoundOn(spatialSound.toggle())}
+        onOpenTerminal={() => setTerminalOpen(true)}
       />
 
       <RightStageRail
@@ -292,6 +363,7 @@ export function App() {
         activeStage={activeStage}
         lang={lang}
         inspectMode={inspectMode}
+        liteMode={liteMode}
         archiveScrollRef={archiveScrollRef}
         onJumpStage={jumpToStage}
         onSelectProject={setSelectedProject}
@@ -306,6 +378,21 @@ export function App() {
         inspectMode={inspectMode}
         telemetry={telemetry}
         onStep={stepStage}
+        onJumpStage={jumpToStage}
+      />
+
+      {/* Interactive Ctrl+K Holographic Command Terminal */}
+      <CommandTerminal
+        open={terminalOpen}
+        lang={lang}
+        onClose={() => setTerminalOpen(false)}
+        onJumpStage={jumpToStage}
+        onSelectProject={setSelectedProject}
+        onToggleOrbit={() => {
+          setLiteMode(false);
+          setInspectMode(true);
+        }}
+        onToggleLang={() => setLang((prev) => (prev === 'ro' ? 'en' : 'ro'))}
       />
 
       {/* Deep-Dive Architecture & Case Study Modal */}
@@ -313,6 +400,7 @@ export function App() {
         project={selectedProject}
         lang={lang}
         onClose={() => setSelectedProject(null)}
+        onSelectProject={setSelectedProject}
       />
     </div>
   );

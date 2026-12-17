@@ -12,10 +12,10 @@ Portofoliu personal **3D Scrollytelling** futurist & minimalist, construit cu **
   - Câmp magnetic 3D interactiv la cursor + mod **3D Orbit (360°)** pentru rotire și zoom liber cu mouse-ul.
 - **Coregrafie Scroll-Locked pe 12 Capitole (`Stage Lock` / `Free`)**:
   - Scroll-ul avansează controlat prin capitolele poveștii și prin galeria celor 6 proiecte flagship (cu comutator instant `Stage Lock` <-> `Free` în HUD).
-- **Toate cele 15 proiecte reale indexate**:
-  - **6 Flagships 3D dedicate**: `WAVEZ`, `PetruAI`, `Echo`, `UBC.ro`, `SIDEOUT — Volleyball Manager`, `Loki Energy & Negotiator`.
-  - **Arhiva completă filtrabilă (15 sisteme)**: include și `Crewd`, `NXP Cup Autonomous Line-Follower`, `Loki Negotiator`, `ALaCarteOS`, `GhostBackend`, `Web Technology Detector`, `Universal Workflow`, `ANK Dark Streetwear` și `Systems Lab (Robotics, Oracle 3NF DBMS & AutoCAD 3D)`.
-  - Modal interactiv de arhitectură și studiu de caz pentru fiecare proiect.
+- **Toate cele 14 proiecte reale indexate**:
+  - **6 Flagships 3D dedicate**: `WAVEZ` (HACKSTAGE 2026), `PetruAI`, `Echo` (Accessibility Hackathon), `UBC.ro` (2025–2026), `SIDEOUT — Volleyball Manager`, `Loki Energy & Negotiator`.
+  - **Arhiva completă filtrabilă (14 sisteme)**: include și `Crewd`, `Loki Negotiator`, `ALaCarteOS`, `GhostBackend`, `Web Technology Detector`, `Universal Workflow`, `ANK Dark Streetwear` și `Systems Lab (Robotics, Oracle 3NF DBMS & AutoCAD 3D)`.
+  - Modal interactiv de arhitectură și studiu de caz pentru fiecare proiect + Terminal `Ctrl+K` (`neofetch`, fuzzy search) + **Mod Lite** (0% GPU) + HTML static SEO / OpenGraph / Schema.org pentru cititoare fără JS.
 - **Bilingv instant (`RO` / `EN`)**, **Sunet procedural Web Audio** (fără fișiere externe) și descărcare directă **CV PDF** (`public/CV_Stefan_Petru_Stoiciu.pdf`).
 
 ## Pornire locală

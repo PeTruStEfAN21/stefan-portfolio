@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ro" class="dark">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,8 +7,36 @@
     <title>Ștefan Petru-Stoiciu — 3D Interactive Engineering Portfolio</title>
     <meta
       name="description"
-      content="Portofoliu 3D interactiv — Ștefan Petru-Stoiciu. Student CTI @ FMI Universitatea din București. Full-Stack Systems, On-Device AI Agents, Embedded & Physics Simulation."
+      content="3rd-year Computer Science & Engineering (CTI) student at the University of Bucharest. Sole developer of ubc.ro in production, builder of local AI agents (PetruAI), on-device ML apps (Echo), cyber-physical systems (WAVEZ), and C++23 / .NET 10 simulation engines."
     />
+    <meta name="author" content="Ștefan Petru-Stoiciu" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://stefan-petru-stoiciu.onrender.com/" />
+
+    <!-- Open Graph / LinkedIn / WhatsApp / Slack / Discord Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ștefan Petru-Stoiciu — Portfolio" />
+    <meta property="og:url" content="https://stefan-petru-stoiciu.onrender.com/" />
+    <meta property="og:title" content="Ștefan Petru-Stoiciu — 3D Interactive Engineering Portfolio" />
+    <meta
+      property="og:description"
+      content="Full-Stack Systems, On-Device AI Agents & Physics Simulation. 14 engineered systems, 3 live production apps, 1,330+ automated tests. Open for Software Engineering / Full-Stack / AI Internships."
+    />
+    <meta property="og:image" content="https://stefan-petru-stoiciu.onrender.com/og-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ștefan Petru-Stoiciu — 3D WebGL Engineering Portfolio" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ștefan Petru-Stoiciu — 3D Interactive Engineering Portfolio" />
+    <meta
+      name="twitter:description"
+      content="Full-Stack Systems, On-Device AI Agents & Physics Simulation — 3rd-year CS & Engineering student at University of Bucharest."
+    />
+    <meta name="twitter:image" content="https://stefan-petru-stoiciu.onrender.com/og-preview.png" />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,9 +44,318 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured Data (JSON-LD) for Search Engines & Recruiters -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://stefan-petru-stoiciu.onrender.com/",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Ștefan Petru-Stoiciu",
+          "jobTitle": "Software Engineering Student & Freelance Full-Stack Developer",
+          "description": "3rd-year Computer Science and Information Technology (CTI) student at the University of Bucharest, Faculty of Mathematics and Computer Science. Builds full-stack web applications, on-device AI/ML systems, and C++23 / .NET 10 simulations.",
+          "url": "https://stefan-petru-stoiciu.onrender.com/",
+          "email": "mailto:stefanpetru2018@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Bucharest",
+            "addressCountry": "RO"
+          },
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "University of Bucharest — Faculty of Mathematics and Computer Science"
+          },
+          "sameAs": [
+            "https://github.com/PeTruStEfAN21",
+            "https://linkedin.com/in/stefan-petru-stoiciu-985a213b7",
+            "https://www.ubc.ro/"
+          ],
+          "knowsAbout": [
+            "Python",
+            "C++23",
+            "TypeScript",
+            "JavaScript",
+            "C# / .NET 10",
+            "Dart / Flutter",
+            "Next.js",
+            "React",
+            "Node.js",
+            "FastAPI",
+            "Django",
+            "PostgreSQL",
+            "Supabase",
+            "PyTorch",
+            "TensorFlow Lite",
+            "llama.cpp",
+            "Three.js / WebGL",
+            "Docker"
+          ]
+        }
+      }
+    </script>
+
+    <!-- No-JS fallback styles: ensures static portfolio is fully readable and scrollable when JS is disabled -->
+    <noscript>
+      <style>
+        html, body, #root {
+          overflow: auto !important;
+          height: auto !important;
+          min-height: 100vh;
+        }
+      </style>
+    </noscript>
+    <style>
+      .static-fallback {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        color: #e2e8f0;
+        line-height: 1.65;
+      }
+      .static-fallback h1, .static-fallback h2, .static-fallback h3 {
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        color: #ffffff;
+        margin-top: 1.6em;
+        margin-bottom: 0.45em;
+      }
+      .static-fallback h1 { font-size: 2.25rem; margin-top: 0; }
+      .static-fallback a { color: #38bdf8; text-decoration: none; }
+      .static-fallback a:hover { text-decoration: underline; }
+      .static-fallback .meta { color: #94a3b8; font-size: 0.92rem; }
+      .static-fallback .card {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin: 14px 0;
+      }
+      .static-fallback .cta {
+        display: inline-block;
+        margin: 8px 10px 8px 0;
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: #38bdf8;
+        color: #030408 !important;
+        font-weight: 600;
+      }
+    </style>
   </head>
   <body class="bg-[#030408] text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-cyan-100 overflow-hidden">
-    <div id="root"></div>
+    <!--
+      Pre-rendered Semantic Static Portfolio inside #root:
+      1) Immediately readable by non-JS crawlers, ATS parsers, AI web fetchers, and browsers with JS disabled.
+      2) Seamlessly replaced by the interactive 3D WebGL React application once JS executes.
+    -->
+    <div id="root">
+      <div class="static-fallback">
+        <header>
+          <p class="meta">OPEN FOR SOFTWARE ENGINEERING / FULL-STACK / AI INTERNSHIPS · BUCHAREST, ROMANIA</p>
+          <h1>Ștefan Petru-Stoiciu — Engineering Portfolio</h1>
+          <p>
+            3rd-year Computer Science &amp; Information Technology (CTI) student at the
+            <strong>University of Bucharest — Faculty of Mathematics and Computer Science (FMI)</strong>.
+            Building end-to-end systems: from 7,000+ LoC C++23 / .NET 10 physics engines and Arduino/ESP32 hardware
+            to offline LLM coding agents and live commercial web platforms.
+          </p>
+          <p>
+            <a class="cta" href="/CV_Stefan_Petru_Stoiciu.pdf" download>Download CV (PDF)</a>
+            <a href="https://github.com/PeTruStEfAN21">GitHub (@PeTruStEfAN21)</a> ·
+            <a href="https://linkedin.com/in/stefan-petru-stoiciu-985a213b7">LinkedIn</a> ·
+            <a href="mailto:stefanpetru2018@gmail.com">stefanpetru2018@gmail.com</a>
+          </p>
+          <p class="meta">
+            Note: Enable JavaScript in a modern browser to experience the interactive 3D WebGL scrollytelling version
+            (also includes a 0%-GPU Lite Mode toggle and RO/EN language switch).
+          </p>
+        </header>
+
+        <main>
+          <section id="experience">
+            <h2>Commercial Experience</h2>
+            <div class="card">
+              <h3>Freelance Full-Stack Developer (Sole Developer) — Union Business Company (<a href="https://www.ubc.ro/">ubc.ro</a>)</h3>
+              <p class="meta">2025 – 2026 · Bucharest, Romania</p>
+              <p>
+                Designed, built, hardened, and launched from scratch the live commercial web platform for an automated concrete plant
+                and heavy-machinery company. Implemented a real-time concrete volume &amp; mixer-truck trip calculator for foundations,
+                slabs, and columns, modular SCSS Light/Dark themes with zero FOUC, an admin dashboard, Helmet &amp; rate-limiting security,
+                and Schema.org LocalBusiness JSON-LD SEO.
+              </p>
+              <p class="meta">Stack: Node.js, Express.js, EJS, Modular SCSS, Helmet, Rate-Limit, Schema.org JSON-LD, Render</p>
+            </div>
+          </section>
+
+          <section id="education">
+            <h2>Education</h2>
+            <div class="card">
+              <h3>University of Bucharest — Faculty of Mathematics and Computer Science (FMI)</h3>
+              <p class="meta">B.Sc. in Computer Science &amp; Information Technology (CTI), 3rd Year · 2024 – Present</p>
+              <p>
+                Relevant coursework: Data Structures &amp; Algorithms, Object-Oriented Programming, Databases, Operating Systems,
+                Computer Networks, Computer Architecture &amp; Assembly, Robotics, Signal Processing.
+              </p>
+            </div>
+          </section>
+
+          <section id="skills">
+            <h2>Technical Skills</h2>
+            <ul>
+              <li><strong>Languages:</strong> Python (3.11–3.14), C++ (C++17/20/23), TypeScript, JavaScript (ES6+), C# (.NET 10), Dart, C, SQL &amp; Oracle PL/SQL</li>
+              <li><strong>Full-Stack &amp; Mobile:</strong> Next.js 16, React 19, Node.js, Express.js, FastAPI, Django, WebSockets, Flutter 3.47, Riverpod 3, Melos, Three.js / WebGL, SCSS, Tailwind CSS</li>
+              <li><strong>AI, Edge ML &amp; Data:</strong> llama.cpp, GGUF LLMs, QLoRA Fine-Tuning, PyTorch (CUDA), TensorFlow Lite, ONNX, PostgreSQL, Supabase (RLS), Drizzle ORM, PGlite, sqlite-vec, FTS5, Oracle DB, SQLite</li>
+              <li><strong>Systems &amp; DevOps:</strong> Docker, GitHub Actions CI/CD, Pytest, Vitest, Playwright E2E, pgTAP SQL Testing, Arduino, ESP32, RFID, CMake, Linux, AutoCAD 2D/3D</li>
+              <li><strong>Spoken Languages:</strong> Romanian (Native), English (C2 Fluent)</li>
+            </ul>
+          </section>
+
+          <section id="projects">
+            <h2>Engineered Systems &amp; Projects (14)</h2>
+
+            <article class="card">
+              <h3>1. WAVEZ — Cyber-Physical Festival Galaxy (HACKSTAGE 2026 Team Project)</h3>
+              <p class="meta">Dec 2026 · <a href="https://valuri.onrender.com">Live Demo</a> · <a href="https://github.com/selimayann/hackstage-baietiibuni">GitHub</a></p>
+              <p>
+                Multi-role festival ecosystem built at HACKSTAGE 2026 uniting Web, Mobile APK, Claude/Helios AI, live crowd telemetry,
+                offline rotating-code Bluetooth mesh phone recovery, minor-safe smart wallets (WCAG 2.2 AA), and a physical Arduino +
+                MFRC522 RFID + ESP32 laser gate pushing sub-second entry alerts to parents.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>2. PetruAI — Offline Coding Agent &amp; Nightly QLoRA Pipeline</h3>
+              <p class="meta">Oct – Dec 2026 · <a href="https://github.com/PeTruStEfAN21/PetruAI">GitHub</a></p>
+              <p>
+                Offline-first terminal coding agent running on a 6 GB laptop GPU via llama.cpp (Qwen 9B @ 34.5 tok/s). Enforces
+                DESIGN -&gt; PLAN -&gt; BUILD phases, 15+ JSON-schema validated &amp; self-repairing tools, hybrid Tree-Sitter + FTS5 +
+                sqlite-vec code search, nightly QLoRA -&gt; GGUF fine-tuning with regression gates, and 250+ automated pytest assertions.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>3. Echo — On-Device Deaf Accessibility Platform (Accessibility Hackathon Team of 4)</h3>
+              <p class="meta">Oct 2026 · <a href="https://pjr-accesibility.onrender.com">Live Demo</a> · <a href="https://github.com/PeTruStEfAN21/PJR-Accesibility">GitHub</a></p>
+              <p>
+                Built in a team of 4 at the Accessibility Hackathon: live speaker-diarized captions for physical meetings via QR-paired
+                laptop and phone with 100% on-device audio processing, two-way Q&amp;A relay, custom TFLite YAMNet danger-sound
+                classifier (0.8% false alarms across 475 clips), Supabase RLS backend, and 745 passing automated tests.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>4. UBC.ro — Commercial Industrial Web Platform</h3>
+              <p class="meta">2025 – 2026 · <a href="https://www.ubc.ro/">Live Production</a> · <a href="https://github.com/PeTruStEfAN21/SITE-UBC">GitHub</a></p>
+              <p>
+                Sole-developer commercial production platform for Union Business Company: real-time concrete volume &amp; mixer-truck
+                estimator, zero-FOUC modular SCSS Light/Dark themes, admin panel, Helmet security, and Schema.org JSON-LD SEO.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>5. SIDEOUT — Tactical Volleyball Simulation Engine</h3>
+              <p class="meta">2025 – Dec 2026 · <a href="https://github.com/PeTruStEfAN21/Volleyball-Manager">GitHub</a></p>
+              <p>
+                6v6 per-contact tactical volleyball game with real ball-flight physics built on a decoupled .NET 10 headless simulation
+                core and Godot 4.7 .NET renderer, evolved from a 7,000+ LoC C++23 / SFML 3 / SQLite engine with RAII and cross-OS CI.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>6. Loki Green-Energy Commerce (site-baterii)</h3>
+              <p class="meta">Oct – Dec 2026 · <a href="https://github.com/PeTruStEfAN21/site-baterii">GitHub</a></p>
+              <p>
+                B2C/B2B photovoltaic &amp; energy-storage e-commerce platform built with Next.js 16, React 19, strict TypeScript,
+                Drizzle ORM (PostgreSQL / WebAssembly PGlite), Better Auth RBAC, dynamic technical-spec faceting, immutable stock
+                ledgers, Vitest integration tests, and Playwright E2E suites.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>7. Crewd — Realtime Social Events Monorepo (Team of 5)</h3>
+              <p class="meta">Nov 2026 · <a href="https://github.com/PeTruStEfAN21/crewd">GitHub</a></p>
+              <p>
+                Flutter 3.47 &amp; Melos 8 monorepo (mobile app, Flutter Web organizer dashboard, Material 3 UI kit, Riverpod 3 core)
+                backed by Supabase Realtime, Deno Edge Functions, Dockerless portable Postgres, and 342 pgTAP SQL assertions.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>8. Loki Negotiator — B2B AI Supplier Procurement Engine</h3>
+              <p class="meta">Nov – Dec 2026</p>
+              <p>
+                Multi-tenant AI procurement web application for green-energy importers: extracts unstructured vendor quotes, compares
+                total landed cost (Incoterms, freight, customs, VAT), links every figure to its exact source document, and enforces API spend caps.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>9. ALaCarteOS — Realtime QR Restaurant Operating System (Team of 3)</h3>
+              <p class="meta">Apr – Jun 2026 · <a href="https://github.com/ALaCarteOS-ORG/ALaCarteOS">GitHub</a></p>
+              <p>
+                Accountless QR table ordering with Gemini AI dietary waiter, normalized Supabase PostgreSQL schema, Kitchen Display System
+                (KDS), stock management, and bidirectional WebSocket sync built in Django (18+ feature PRs).
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>10. GhostBackend — Prompt-to-Contract FastAPI Materializer</h3>
+              <p class="meta">Oct 2026</p>
+              <p>
+                Zero-dependency Python stdlib CLI that infers a cycle-checked REST schema from a 1-sentence prompt, serves a stateful
+                fake API, compiles live HTTP traffic into pytest contract tests, and materializes a real FastAPI + SQLite backend.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>11. Web Technology Detector — Profiled Multi-Threaded Scraper</h3>
+              <p class="meta">Oct 2026 · <a href="https://github.com/PeTruStEfAN21/Website-Technologies-Scraper">GitHub</a></p>
+              <p>
+                Signature-based CMS/CDN/framework fingerprinter in Python calibrated via measured I/O vs GIL CPU time (25 workers,
+                scanning 200 Parquet domains in ~25s) with DNS/WAF/SSL resilience and an interactive Streamlit dashboard.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>12. Universal Workflow — 4-Agent Sequential UI Compiler</h3>
+              <p class="meta">Oct 2026 · <a href="https://github.com/PJR-AC/Universal-Workflow">GitHub</a></p>
+              <p>
+                Multi-agent FastAPI + OpenAI pipeline (UI Architect -&gt; Visual Designer -&gt; Frontend Coder -&gt; QA Reviewer) generating
+                accessible dashboards from natural-language specifications.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>13. ANK — Dark Streetwear Brand Experience</h3>
+              <p class="meta">Sep – Dec 2026 · <a href="https://github.com/ankfaction27/site-ank">GitHub</a></p>
+              <p>
+                Server-rendered Node.js + Express + EJS dark-aesthetic streetwear showcase refined across 4 visual iterations with video lookbooks.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>14. Systems Lab — Robotics, Oracle 3NF DBMS &amp; 3D CAD (FMI Unibuc)</h3>
+              <p class="meta">2024 – 2026 · <a href="https://github.com/PeTruStEfAN21/IntroductionToRobotics">GitHub</a></p>
+              <p>
+                Arduino &amp; ESP-IDF embedded controllers, 3NF Oracle SQL / PL/SQL movie-streaming database with triggers &amp; C# (.NET)
+                admin client, SportX web storefront, and a full 3D solid-assembly electric scooter modeled in AutoCAD.
+              </p>
+            </article>
+          </section>
+
+          <section id="contact">
+            <h2>Contact</h2>
+            <p>
+              Email: <a href="mailto:stefanpetru2018@gmail.com">stefanpetru2018@gmail.com</a><br />
+              GitHub: <a href="https://github.com/PeTruStEfAN21">https://github.com/PeTruStEfAN21</a><br />
+              LinkedIn: <a href="https://linkedin.com/in/stefan-petru-stoiciu-985a213b7">https://linkedin.com/in/stefan-petru-stoiciu-985a213b7</a><br />
+              Resume PDF: <a href="/CV_Stefan_Petru_Stoiciu.pdf" download>Download CV_Stefan_Petru_Stoiciu.pdf</a>
+            </p>
+          </section>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

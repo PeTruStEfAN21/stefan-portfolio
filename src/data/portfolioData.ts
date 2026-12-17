@@ -58,7 +58,7 @@ export interface NarrativeStage {
   title: LocalizedText;
   subtitle: LocalizedText;
   description: LocalizedText;
-  stats?: { value: string; label: LocalizedText }[];
+  stats?: { value: string | LocalizedText; label: LocalizedText }[];
   pills?: string[];
   projectId?: string;
 }
@@ -89,10 +89,10 @@ export const PROJECTS: ProjectItem[] = [
       ro: 'Ecosistem multi-rol Web + Mobile + AI + poartă hardware RFID/ESP32 & mesh Bluetooth offline',
       en: 'Multi-role Web + Mobile + AI ecosystem + physical Arduino RFID/ESP32 gate & offline BLE mesh',
     },
-    period: 'Dec 2026 · Hackstage',
+    period: 'Dec 2026 · HACKSTAGE 2026 (Echipă)',
     badge: {
-      ro: 'LIVE + HARDWARE RFID',
-      en: 'LIVE + RFID HARDWARE',
+      ro: 'HACKSTAGE 2026 · LIVE + RFID',
+      en: 'HACKSTAGE 2026 · LIVE + RFID',
     },
     categories: ['mobile-iot', 'fullstack', 'ai'],
     accent: '#f43f5e',
@@ -104,8 +104,8 @@ export const PROJECTS: ProjectItem[] = [
       { value: 'WCAG 2.2', label: { ro: 'AA · Zero Trackere · Minor-Safe', en: 'AA · Zero Trackers · Minor-Safe' } },
     ],
     summary: {
-      ro: 'Platformă completă dezvoltată la HACKSTAGE 2026 în care fiecare festival este o planetă conectată la un singur cont și portofel digital: combină aplicație web & APK mobil, asistent AI (Claude/Helios), hartă live a mulțimii, găsirea telefonului fără semnal prin coduri Bluetooth rotative și o poartă fizică reală cu Arduino, cititor RFID MFRC522, ESP32 și barieră laser.',
-      en: 'Full ecosystem built for HACKSTAGE 2026 turning festivals into a connected galaxy under one account & smart wallet: unites Web + Mobile APK, Claude/Helios AI assistant, live crowd telemetry, zero-signal offline BLE mesh phone-finding, and a physical gate powered by Arduino, MFRC522 RFID wristbands, ESP32, and a laser barrier.',
+      ro: 'Proiect de echipă dezvoltat la HACKSTAGE 2026 în care fiecare festival este o planetă conectată la un singur cont și portofel digital: combină aplicație web & APK mobil, asistent AI (Claude/Helios), hartă live a mulțimii, găsirea telefonului fără semnal prin coduri Bluetooth rotative și o poartă fizică reală cu Arduino, cititor RFID MFRC522, ESP32 și barieră laser.',
+      en: 'Team project built at HACKSTAGE 2026 turning festivals into a connected galaxy under one account & smart wallet: unites Web + Mobile APK, Claude/Helios AI assistant, live crowd telemetry, zero-signal offline BLE mesh phone-finding, and a physical gate powered by Arduino, MFRC522 RFID wristbands, ESP32, and a laser barrier.',
     },
     problem: {
       ro: 'La un festival cu 30.000+ oameni, rețeaua mobilă pică lângă scena principală, experiența e fragmentată în 5 aplicații diferite, iar părinții nu știu când minorii au intrat pe poartă sau pe ce cheltuie banii.',
@@ -194,10 +194,10 @@ export const PROJECTS: ProjectItem[] = [
       ro: 'Subtitrare live cu recunoașterea vorbitorului pentru ședințe fizice + detecție TFLite a sunetelor de pericol',
       en: 'Speaker-aware live captions for physical meetings + on-device TFLite danger-sound radar',
     },
-    period: 'Oct 2026 · Accessibility Hackathon',
+    period: 'Oct 2026 · Accessibility Hackathon (Echipă 4)',
     badge: {
-      ro: '745 TESTE · 0.8% FALSE ALARMS',
-      en: '745 TESTS · 0.8% FALSE ALARMS',
+      ro: 'ACCESSIBILITY HACKATHON · 745 TESTE',
+      en: 'ACCESSIBILITY HACKATHON · 745 TESTS',
     },
     categories: ['ai', 'mobile-iot', 'fullstack'],
     accent: '#2dd4bf',
@@ -209,8 +209,8 @@ export const PROJECTS: ProjectItem[] = [
       { value: '100% Local', label: { ro: 'Audio Procesat On-Device', en: 'On-Device Audio Privacy' } },
     ],
     summary: {
-      ro: 'Platformă premiabilă de accesibilitate pentru persoane surde și hipoacuzice: transformă laptopul prezentatorului într-un ascultător inteligent al sălii și telefonul participantului (împerecheat instant prin QR) într-o interfață bidirecțională cu subtitrare pe roluri, coadă silențioasă de întrebări și alerte vizuale TFLite pentru sunete periculoase.',
-      en: 'Live accessibility suite for deaf and hard-of-hearing participants: pairs the presenter laptop and attendee phone via QR to deliver speaker-diarized physical meeting captions, a two-way question queue with automatic answer detection, and on-device TFLite visual alerts for critical safety sounds.',
+      ro: 'Proiect realizat în echipă de 4 la Accessibility Hackathon pentru persoane surde și hipoacuzice: transformă laptopul prezentatorului într-un ascultător inteligent al sălii și telefonul participantului (împerecheat instant prin QR) într-o interfață bidirecțională cu subtitrare pe roluri, coadă silențioasă de întrebări și alerte vizuale TFLite pentru sunete periculoase.',
+      en: 'Built in a team of 4 at the Accessibility Hackathon for deaf and hard-of-hearing participants: pairs the presenter laptop and attendee phone via QR to deliver speaker-diarized physical meeting captions, a two-way question queue with automatic answer detection, and on-device TFLite visual alerts for critical safety sounds.',
     },
     problem: {
       ro: 'Subtitrarea clasică funcționează doar la 30–60 cm de microfon sau pe apeluri video; într-o ședință fizică în sală, persoana hipoacuzică nu știe cine vorbește, când vine o întrebare din public sau cum să intervină natural.',
@@ -247,9 +247,9 @@ export const PROJECTS: ProjectItem[] = [
       ro: 'Unic dezvoltator al platformei comerciale în producție pentru stație automatizată de betoane & flotă grea',
       en: 'Sole developer of the live commercial production platform for an automated concrete plant & heavy fleet',
     },
-    period: 'Jul 2026 – Prezent · Producție Comercială',
+    period: '2025 – 2026 · Producție Comercială',
     badge: {
-      ro: ' ÎN PRODUCȚIE · UBC.RO',
+      ro: 'ÎN PRODUCȚIE · UBC.RO',
       en: 'LIVE PRODUCTION · UBC.RO',
     },
     categories: ['fullstack'],
@@ -438,54 +438,6 @@ export const PROJECTS: ProjectItem[] = [
       ],
     },
     stack: ['Flutter 3.47', 'Dart 3.13', 'Riverpod 3', 'Melos 8', 'Supabase (RLS / Realtime)', 'Deno Edge Functions', 'pgTAP'],
-  },
-  {
-    id: 'nxp-robotics',
-    title: 'NXP Cup — Kalman Autonomous Line-Follower & Simulator',
-    tagline: {
-      ro: 'Regulator embedded C pur (ARM GCC) cu filtru Kalman fără encodere + simulator fizic C++ cu 1.040+ curse Monte-Carlo',
-      en: 'Encoderless pure-C ARM firmware with Kalman filter + C++ Monte-Carlo physics simulator (1,040+ stress runs)',
-    },
-    period: 'Dec 2026 · Robotics Hackathon',
-    badge: {
-      ro: 'ARM C + KALMAN + SIM C++',
-      en: 'ARM C + KALMAN + C++ SIM',
-    },
-    categories: ['systems', 'mobile-iot'],
-    accent: '#22d3ee',
-    metrics: [
-      { value: '1,040+', label: { ro: 'Curse Simulare Cazuri Limită', en: 'Edge-Case Monte-Carlo Runs' } },
-      { value: '0 Encodere', label: { ro: 'Estimare Cinematică Kalman', en: 'Encoderless Kalman Estimator' } },
-      { value: 'C / C++', label: { ro: 'Același Nucleu pe Placă & Sim', en: 'Shared Core Firmware & Sim' } },
-    ],
-    summary: {
-      ro: 'Sistem autonom de control de mare viteză pentru mașina de concurs NXP Cup: același nucleu scris în C pur (`lf_core.c`) rulează atât în firmware-ul ARM MCUXpresso cât și într-un simulator fizic C++ cu optimizare CMA și redare vizuală în browser.',
-      en: 'High-speed autonomous control stack for the NXP Cup race car: shares an identical pure-C regulator (`lf_core.c`) between bare-metal ARM GCC firmware and a custom C++ vehicle dynamics simulator with CMA parameter tuning.',
-    },
-    problem: {
-      ro: 'Kitul hardware nu are encodere pe roți, nici IMU și are punte H asimetrică (fast/slow decay) și 8 senzori digitali discreți — la viteză mare în viraje strânse sau întreruperi de linie, un PID clasic pierde trasa.',
-      en: 'The hardware chassis lacks wheel encoders and IMU while using an asymmetric H-bridge and 8 binary optical sensors—causing standard PID controllers to derail on blind gaps and 90° corners at speed.',
-    },
-    architectureNodes: [
-      '8-Sensor Optical Bar + Asymmetric PWM',
-      'Kalman State Estimator (Pos/Angle/Curv)',
-      'Virtual-Line Reconstruction (TRACK/GAP/TURN)',
-      'C++ Friction Physics + 26 Edge Tracks',
-      'CMA Optimizer + HTML5 Telemetry Replay',
-    ],
-    highlights: {
-      ro: [
-        'Filtru Kalman fără encodere care estimează poziția, unghiul, curbura și lățimea liniei direct din comenzile motoarelor și modelul limitei de aderență.',
-        'Reconstrucție de „linie virtuală” când marcajul iese de sub senzori, cu mașină de stări (TRACK, GAP, TURN cu frânare + pivotare pe loc, SEARCH) și autocalibrare.',
-        'Baterie de testare C++ pe 26 de cazuri limită × 40 de mașini cu parametri fizici perturbați aleator (baterie, aderență, motoare) + trasee procedurale nevăzute și replay vizual HTML.',
-      ],
-      en: [
-        'Encoderless Kalman estimator deducing velocity, yaw rate, line angle, and curvature from commanded motor duty cycles and tire-grip physics.',
-        'Virtual-line trajectory reconstruction across blind track gaps and sharp 90° brake-and-pivot corners via deterministic state machine (TRACK, GAP, TURN, SEARCH).',
-        'C++ Monte-Carlo validation harness running 26 adversarial edge cases across 40 randomized car physics profiles plus unseen procedural tracks and browser replay export.',
-      ],
-    },
-    stack: ['Embedded C', 'ARM GCC / MCUXpresso', 'C++20 Simulator', 'Kalman Filter', 'CMA Optimization', 'Python / Matplotlib', 'HTML5 Canvas'],
   },
   {
     id: 'loki-negotiator',
@@ -832,35 +784,35 @@ export const STAGES: NarrativeStage[] = [
     cameraPos: [0, 0.2, 8.8],
     cameraTarget: [0, 0, 0],
     coreScale: 1.05,
-    telemetry: 'KERNEL: ONLINE // 15 SYSTEMS INDEXED // RTX-READY WEBGL',
+    telemetry: 'KERNEL: ONLINE // 14 SYSTEMS INDEXED // RTX-READY WEBGL',
     navLabel: { ro: '00 · Geneză', en: '00 · Genesis' },
     kicker: {
-      ro: 'INGINERIE FULL-STACK · AGENȚI AI LOCALI · SISTEME & EMBEDDED',
-      en: 'FULL-STACK ENGINEERING · ON-DEVICE AI · SYSTEMS & EMBEDDED',
+      ro: 'INGINERIE FULL-STACK · AGENȚI AI LOCALI · SISTEME & HARDWARE',
+      en: 'FULL-STACK ENGINEERING · ON-DEVICE AI · SYSTEMS & HARDWARE',
     },
     title: {
       ro: 'ȘTEFAN PETRU-STOICIU',
       en: 'ȘTEFAN PETRU-STOICIU',
     },
     subtitle: {
-      ro: 'Construiesc sisteme complete — de la firmware C cu filtru Kalman și motoare fizice de 7.000+ linii, până la agenți LLM offline și platforme web comerciale în producție.',
-      en: 'Building end-to-end systems — from Kalman-filtered ARM C firmware and 7,000+ LoC physics engines to offline LLM coding agents and live commercial web platforms.',
+      ro: 'Construiesc sisteme complete — de la motoare de simulare în C++23 / .NET 10 și hardware Arduino/ESP32, până la agenți LLM offline și platforme web comerciale în producție.',
+      en: 'Building end-to-end systems — from 7,000+ LoC C++23 / .NET 10 physics engines and Arduino/ESP32 hardware to offline LLM coding agents and live commercial web platforms.',
     },
     description: {
       ro: 'Student în anul III la Calculatoare și Tehnologia Informației (CTI), Facultatea de Matematică și Informatică — Universitatea din București. Derulează prin povestea 3D a proiectelor mele.',
-      en: '3rd-year Computer Science & Engineering (CTI) student at the University of Bucharest. Scroll topilot through an interactive 3D story of my engineering work.',
+      en: '3rd-year Computer Science & Engineering (CTI) student at the University of Bucharest. Scroll to pilot through an interactive 3D story of my engineering work.',
     },
     stats: [
-      { value: '15+', label: { ro: 'Sisteme Construite', en: 'Engineered Systems' } },
+      { value: '14', label: { ro: 'Sisteme Construite', en: 'Engineered Systems' } },
       { value: '3 Live', label: { ro: 'Aplicații în Producție', en: 'Live Production Apps' } },
       { value: '1,330+', label: { ro: 'Teste Automate (Pytest/pgTAP)', en: 'Automated Test Assertions' } },
-      { value: 'Anul III', label: { ro: 'CTI · FMI Unibuc', en: 'CS & Eng · Univ. Bucharest' } },
+      { value: { ro: 'Anul III', en: 'Year 3' }, label: { ro: 'CTI · FMI Unibuc', en: 'CS & Eng · Univ. Bucharest' } },
     ],
   },
   {
     index: 1,
     id: 'silicon-physics',
-    code: 'ACT.01 // SILICON & PHYSICS',
+    code: 'ACT.01 // SYSTEMS & PHYSICS',
     kind: 'story',
     alignment: 'left',
     formation: 'kalman-helix',
@@ -869,30 +821,30 @@ export const STAGES: NarrativeStage[] = [
     cameraPos: [3.1, 0.9, 6.9],
     cameraTarget: [1.35, 0.05, 0],
     coreScale: 0.92,
-    telemetry: 'LAYER.01: C / C++23 / .NET 10 // KALMAN EKF // RAII MEMORY',
-    navLabel: { ro: '01 · Fizică & C++', en: '01 · Silicon & C++' },
+    telemetry: 'LAYER.01: C++23 / .NET 10 / ESP32 // RAII MEMORY // 25 WORKERS',
+    navLabel: { ro: '01 · Sisteme & C++', en: '01 · Systems & C++' },
     kicker: {
-      ro: 'CAPITOLUL I · RĂDĂCINI LOW-LEVEL & SIMULARE FIZICĂ',
-      en: 'CHAPTER I · LOW-LEVEL ROOTS & PHYSICS SIMULATION',
+      ro: 'CAPITOLUL I · RĂDĂCINI LOW-LEVEL, HARDWARE & SIMULARE',
+      en: 'CHAPTER I · LOW-LEVEL ROOTS, HARDWARE & SIMULATION',
     },
     title: {
-      ro: 'Înainte de framework-uri, vine precizia matematică.',
-      en: 'Before frameworks, comes mathematical precision.',
+      ro: 'Înainte de framework-uri, vine ingineria de sisteme.',
+      en: 'Before frameworks, comes systems engineering.',
     },
     subtitle: {
-      ro: 'C++23, C pe microcontrolere ARM fără encodere, filtre Kalman și motoare de simulare decuplate de grafică.',
-      en: 'C++23, encoderless ARM microcontroller C firmware, Kalman state estimators, and headless physics engines.',
+      ro: 'C++23 cu RAII, motoare tactice cu fizică 3D decuplate de grafică, sisteme multi-threaded și hardware Arduino/ESP32.',
+      en: 'Memory-safe C++23, headless 3D physics engines, profiled multi-threaded scrapers, and Arduino/ESP32 hardware.',
     },
     description: {
-      ro: 'Am început prin a scrie aplicații de peste 7.000 de linii în C++ cu gestiune deterministă a memoriei (RAII), apoi am coborât până la punți H, RFID, ESP32 și regulatoare Kalman testate pe peste 1.040 de curse Monte-Carlo și am scalat în motoare tactice 6v6 în .NET 10 + Godot.',
-      en: 'My foundation started in 7,000+ line C++ applications with strict RAII memory safety—diving down to bare-metal H-bridges, RFID gates, ESP32 nodes, and Kalman controllers stress-tested across 1,040+ Monte-Carlo runs, and scaling up to .NET 10 + Godot 6v6 physics.',
+      ro: 'Am început prin a scrie aplicații de peste 7.000 de linii în C++ cu gestiune deterministă a memoriei (RAII) și design patterns, apoi am scalat în motoare tactice 6v6 (.NET 10 + Godot 4.7), circuite fizice Arduino/ESP32/RFID și sisteme concurente calibrate matematic pe I/O vs CPU.',
+      en: 'My foundation started in 7,000+ line C++ applications with deterministic RAII memory safety and GoF design patterns—scaling into headless .NET 10 + Godot 4.7 physics engines, physical Arduino/ESP32/RFID hardware, and mathematically profiled multi-threaded systems.',
     },
     stats: [
       { value: '7,000+ LoC', label: { ro: 'Arhitectură C++23 / .NET 10', en: 'C++23 / .NET 10 Engine Code' } },
-      { value: '1,040+', label: { ro: 'Simulări Fizice Monte-Carlo', en: 'Monte-Carlo Physics Runs' } },
       { value: '25 Workers', label: { ro: 'Concurență Profilată I/O:CPU', en: 'Profiled Concurrency Pool' } },
+      { value: 'ESP32 / RFID', label: { ro: 'Sisteme Embedded & Senzori', en: 'Embedded Systems & Sensors' } },
     ],
-    pills: ['C++23', 'Pure Embedded C', 'ARM GCC', 'Kalman Filter', '.NET 10', 'ESP32 / Arduino', 'CMake'],
+    pills: ['C++23', '.NET 10', 'Godot 4.7', 'ESP32 / Arduino', 'Multi-Threading', 'Oracle PL/SQL', 'CMake'],
   },
   {
     index: 2,
@@ -925,7 +877,7 @@ export const STAGES: NarrativeStage[] = [
       en: 'Beyond prototypes, I ship hardened systems with Helmet security, Row Level Security verified by 342 pgTAP SQL assertions, transactional stock ledgers, real-time industrial calculators, and full Vitest + Playwright E2E pipelines.',
     },
     stats: [
-      { value: 'ubc.ro', label: { ro: 'Unic Dev în Producție (Iul 2026–AzI)', en: 'Sole Dev in Production (Jul 2026–Now)' } },
+      { value: 'ubc.ro', label: { ro: 'Unic Dev în Producție (2025–2026)', en: 'Sole Dev in Production (2025–2026)' } },
       { value: '342 pgTAP', label: { ro: 'Aserțiuni Securitate Postgres RLS', en: 'Postgres RLS Security Assertions' } },
       { value: 'Next 16', label: { ro: 'React 19 + Drizzle + PGlite WASM', en: 'React 19 + Drizzle + WASM PGlite' } },
     ],
@@ -982,11 +934,11 @@ export const STAGES: NarrativeStage[] = [
     coreScale: 0.85,
     telemetry: 'NODE: WAVEZ // RFID->ESP32->API <1S // BLE OFFLINE MESH',
     navLabel: { ro: '04 · ★ WAVEZ', en: '04 · ★ WAVEZ' },
-    kicker: { ro: 'PROIECT FLAGSHIP 01 / 06 · HACKSTAGE 2026', en: 'FLAGSHIP SYSTEM 01 / 06 · HACKSTAGE 2026' },
+    kicker: { ro: 'PROIECT FLAGSHIP 01 / 06 · HACKSTAGE 2026 (ECHIPĂ)', en: 'FLAGSHIP SYSTEM 01 / 06 · HACKSTAGE 2026 (TEAM)' },
     title: { ro: 'WAVEZ', en: 'WAVEZ' },
     subtitle: {
-      ro: 'Univers conectat de festivaluri cu poartă fizică Arduino RFID/ESP32, protecție smart-wallet pentru minori și mesh Bluetooth fără semnal.',
-      en: 'Connected festival galaxy uniting a physical Arduino RFID/ESP32 laser gate, minor-safe smart wallets, and zero-signal Bluetooth mesh recovery.',
+      ro: 'Proiect realizat la HACKSTAGE 2026: univers conectat de festivaluri cu poartă fizică Arduino RFID/ESP32, protecție smart-wallet pentru minori și mesh Bluetooth fără semnal.',
+      en: 'Built at HACKSTAGE 2026: connected festival galaxy uniting a physical Arduino RFID/ESP32 laser gate, minor-safe smart wallets, and zero-signal Bluetooth mesh recovery.',
     },
     description: {
       ro: 'O singură aplicație pentru fani, părinți, artiști și organizatori — live pe valuri.onrender.com, cu APK mobil, asistent AI Claude și hardware real la poartă.',
@@ -1034,11 +986,11 @@ export const STAGES: NarrativeStage[] = [
     coreScale: 0.86,
     telemetry: 'NODE: ECHO // 745 TESTS PASSING // ON-DEVICE TFLITE + ONNX',
     navLabel: { ro: '06 · ★ Echo', en: '06 · ★ Echo' },
-    kicker: { ro: 'PROIECT FLAGSHIP 03 / 06 · ACCESSIBILITY HACKATHON', en: 'FLAGSHIP SYSTEM 03 / 06 · ACCESSIBILITY HACKATHON' },
+    kicker: { ro: 'PROIECT FLAGSHIP 03 / 06 · ACCESSIBILITY HACKATHON (ECHIPĂ)', en: 'FLAGSHIP SYSTEM 03 / 06 · ACCESSIBILITY HACKATHON (TEAM)' },
     title: { ro: 'Echo', en: 'Echo' },
     subtitle: {
-      ro: 'Accesibilitate live on-device pentru ședințe fizice: știe cine vorbește în sală, permite întrebări fără întrerupere și detectează alarme cu 0.8% erori.',
-      en: 'On-device accessibility for physical meetings: speaker-aware captions, seamless Q&A relay, and TFLite danger-sound alerts at 0.8% false-alarm rate.',
+      ro: 'Proiect realizat la Accessibility Hackathon: accesibilitate live on-device pentru ședințe fizice, recunoașterea vorbitorului și detecție TFLite a alarmelor cu 0.8% erori.',
+      en: 'Built at the Accessibility Hackathon: on-device accessibility for physical meetings with speaker-aware captions, seamless Q&A relay, and TFLite danger-sound alerts at 0.8% false alarms.',
     },
     description: {
       ro: '745 de teste automate, procesare audio 100% locală pe dispozitiv pentru confidențialitate totală, backend FastAPI + Supabase RLS.',
@@ -1067,8 +1019,8 @@ export const STAGES: NarrativeStage[] = [
       en: 'Sole full-stack developer for Union Business Company: hydraulic concrete & mixer-fleet calculator, admin panel, security hardening, and local SEO.',
     },
     description: {
-      ro: 'Platformă industrială comercială activă pe www.ubc.ro din iulie 2026, construită de la zero și menținută în producție.',
-      en: 'Live commercial industrial platform serving customers at www.ubc.ro since July 2026 — designed, secured, and deployed solo from scratch.',
+      ro: 'Platformă industrială comercială activă pe www.ubc.ro (2025 – 2026), proiectată, dezvoltată și lansată solo în producție.',
+      en: 'Live commercial industrial platform at www.ubc.ro (2025 – 2026) — designed, secured, and deployed solo in production.',
     },
     projectId: 'ubc',
   },
@@ -1127,7 +1079,7 @@ export const STAGES: NarrativeStage[] = [
   {
     index: 10,
     id: 'archive',
-    code: 'SYS.10 // COMPLETE MATRIX [15]',
+    code: 'SYS.10 // COMPLETE MATRIX [14]',
     kind: 'archive',
     alignment: 'center',
     formation: 'zenith-ring',
@@ -1136,19 +1088,19 @@ export const STAGES: NarrativeStage[] = [
     cameraPos: [0, 5.2, 8.6],
     cameraTarget: [0, 0, 0],
     coreScale: 0.68,
-    telemetry: 'ARCHIVE: ALL 15 LOCAL & GITHUB SYSTEMS // STACK // TIMELINE',
-    navLabel: { ro: '10 · Toate (15)', en: '10 · Archive (15)' },
+    telemetry: 'ARCHIVE: ALL 14 LOCAL & GITHUB SYSTEMS // STACK // TIMELINE',
+    navLabel: { ro: '10 · Toate (14)', en: '10 · Archive (14)' },
     kicker: {
-      ro: 'ARHIVA COMPLETĂ · TOATE CELE 15 PROIECTE, STACK TEHNIC & PARCURS',
-      en: 'COMPLETE ENGINEERING MATRIX · ALL 15 PROJECTS, STACK & TIMELINE',
+      ro: 'ARHIVA COMPLETĂ · TOATE CELE 14 PROIECTE, STACK TEHNIC & PARCURS',
+      en: 'COMPLETE ENGINEERING MATRIX · ALL 14 PROJECTS, STACK & TIMELINE',
     },
     title: {
       ro: 'Toată munca mea, indexată.',
       en: 'The Complete Engineering Archive.',
     },
     subtitle: {
-      ro: 'Filtrează toate cele 15 proiecte construite până acum și deschide oricare sistem pentru arhitectură, metrici și linkuri.',
-      en: 'Filter all 15 engineered projects across AI, Full-Stack, Mobile/IoT, and Systems — click any card for full architecture & links.',
+      ro: 'Filtrează toate cele 14 proiecte construite până acum și deschide oricare sistem pentru arhitectură, metrici și linkuri.',
+      en: 'Filter all 14 engineered projects across AI, Full-Stack, Mobile/IoT, and Systems — click any card for full architecture & links.',
     },
     description: {
       ro: 'Derulează în interiorul arhivei pentru a explora proiectele, stack-ul tehnic și experiența; continuă scroll-ul la capăt pentru terminalul de contact.',
@@ -1193,7 +1145,7 @@ export const SKILL_CLUSTERS = [
     id: 'languages',
     title: { ro: 'Limbaje de Programare', en: 'Core Languages' },
     accent: '#38bdf8',
-    items: ['Python (3.11–3.14)', 'C++ (C++17/20/23)', 'TypeScript', 'JavaScript (ES6+)', 'C# (.NET 10)', 'Dart', 'Embedded C (ARM)', 'SQL & PL/SQL'],
+    items: ['Python (3.11–3.14)', 'C++ (C++17/20/23)', 'TypeScript', 'JavaScript (ES6+)', 'C# (.NET 10)', 'Dart', 'C', 'SQL & PL/SQL'],
   },
   {
     id: 'fullstack',
@@ -1211,35 +1163,35 @@ export const SKILL_CLUSTERS = [
     id: 'systems-devops',
     title: { ro: 'Sisteme, Hardware & DevOps', en: 'Systems, Hardware & Tooling' },
     accent: '#2dd4bf',
-    items: ['Docker & Compose', 'GitHub Actions CI/CD', 'Vitest, Pytest & Playwright', 'pgTAP SQL Testing', 'ESP32, Arduino & RFID', 'Kalman & Physics Sim', 'CMake & Linux', 'AutoCAD 2D/3D'],
+    items: ['Docker & Compose', 'GitHub Actions CI/CD', 'Vitest, Pytest & Playwright', 'pgTAP SQL Testing', 'ESP32, Arduino & RFID', 'Physics Simulation', 'CMake & Linux', 'AutoCAD 2D/3D'],
   },
 ];
 
 export const TIMELINE = [
   {
-    period: 'Iul 2026 – Prezent',
-    periodEn: 'Jul 2026 – Present',
+    period: '2025 – 2026',
+    periodEn: '2025 – 2026',
     role: {
       ro: 'Freelance Full-Stack Developer (Unic Dezvoltator)',
       en: 'Freelance Full-Stack Developer (Sole Developer)',
     },
     org: 'Union Business Company — ubc.ro',
     detail: {
-      ro: 'Am arhitecturat, securizat și lansat în producție platforma web comercială ubc.ro: calculator interactiv de volum beton & flotă autobetoniere, temă duală zero-FOUC, panou admin, Helmet/rate-limit și SEO local Schema.org.',
-      en: 'Designed, hardened, and shipped the live commercial platform ubc.ro: real-time concrete volume & mixer-truck estimator, zero-FOUC dual theme, admin panel, Helmet/rate-limiting, and Schema.org local SEO.',
+      ro: 'Am proiectat, dezvoltat și lansat de la zero, ca unic dezvoltator, platforma web comercială ubc.ro pentru o companie de betoane ecologice și utilaje grele: calculator interactiv de volum beton & curse de autobetonieră, temă duală zero-FOUC, panou admin, Helmet/rate-limit și SEO local Schema.org.',
+      en: 'Designed, built, and launched from scratch as sole developer the live commercial platform ubc.ro for a concrete plant and heavy-machinery fleet: real-time concrete volume & mixer-truck estimator, zero-FOUC dual theme, admin panel, Helmet/rate-limiting, and Schema.org local SEO.',
     },
   },
   {
     period: 'Oct – Dec 2026',
     periodEn: 'Oct – Dec 2026',
     role: {
-      ro: 'Hackathoane & Inginerie AI / Cyber-Physical',
-      en: 'Hackathons & AI / Cyber-Physical Engineering Sprint',
+      ro: 'Hackathoane & Proiecte de Echipă',
+      en: 'Hackathons & Team Engineering',
     },
-    org: 'WAVEZ (Hackstage) · Echo (Accessibility) · NXP Robotics · Crewd',
+    org: 'WAVEZ (HACKSTAGE 2026) · Echo (Accessibility Hackathon) · Crewd',
     detail: {
-      ro: 'Am construit sisteme end-to-end sub presiune de timp: poartă hardware RFID/ESP32 + Bluetooth mesh (WAVEZ), subtitrare on-device cu 745 teste și TFLite 0.8% false alarms (Echo), monorepo Flutter cu 342 teste pgTAP (Crewd) și firmware Kalman pe ARM (NXP Cup).',
-      en: 'Built high-reliability systems across hackathons: physical Arduino RFID/ESP32 gate + offline BLE mesh (WAVEZ), 745-test on-device accessibility platform (Echo), 342-pgTAP Flutter monorepo (Crewd), and encoderless Kalman ARM firmware.',
+      ro: 'Am construit aplicații complete în echipe de studenți la hackathoane: ecosistemul festivalier cu poartă hardware RFID/ESP32 + mesh Bluetooth offline la HACKSTAGE 2026 (WAVEZ), platforma de accesibilitate on-device cu 745 teste și TFLite 0.8% alarme false la Accessibility Hackathon (Echo) și monorepo-ul Flutter cu 342 aserțiuni SQL pgTAP (Crewd).',
+      en: 'Built end-to-end team applications at hackathons: festival ecosystem with physical Arduino RFID/ESP32 gate + offline BLE mesh at HACKSTAGE 2026 (WAVEZ), 745-test on-device accessibility platform with 0.8% false-alarm TFLite at Accessibility Hackathon (Echo), and a 342-pgTAP Flutter monorepo (Crewd).',
     },
   },
   {
@@ -1258,7 +1210,7 @@ export const TIMELINE = [
 ];
 
 export const CATEGORY_LABELS: Record<ProjectCategory, LocalizedText> = {
-  all: { ro: 'Toate (15)', en: 'All Systems (15)' },
+  all: { ro: 'Toate (14)', en: 'All Systems (14)' },
   ai: { ro: 'AI, LLM & Edge ML', en: 'AI, LLMs & Edge ML' },
   fullstack: { ro: 'Full-Stack & Web', en: 'Full-Stack & Web' },
   'mobile-iot': { ro: 'Mobile, IoT & Hardware', en: 'Mobile, IoT & Hardware' },

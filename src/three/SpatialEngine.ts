@@ -4,7 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { STAGES, type FormationId } from '../data/portfolioData';
-import { buildAllFormations, PARTICLE_COUNT } from './formations';
+import { buildAllFormations } from './formations';
 
 const PARTICLE_VERTEX_SHADER = /* glsl */ `
   attribute vec3 aPosB;
@@ -48,7 +48,7 @@ const PARTICLE_VERTEX_SHADER = /* glsl */ `
     float breathe = sin(uTime * 1.15 + aSeed * 12.56 + swirled.y * 0.9) * 0.038;
     swirled += normalize(swirled + vec3(0.0001, 0.0002, 0.0001)) * breathe;
 
-    // Interactive 3D cursor magnetic ripple
+    // Interactive 3D cursor / finger magnetic ripple
     float distToPtr = distance(swirled, uPointerWorld);
     float influence = smoothstep(2.1, 0.0, distToPtr) * uPointerActive;
     vec3 pushDir = normalize(swirled - uPointerWorld + vec3(0.0, 0.0, 0.25));
@@ -59,9 +59,9 @@ const PARTICLE_VERTEX_SHADER = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(swirled, 1.0);
     vDepth = -mvPosition.z;
 
-    float baseSize = mix(17.0, 34.0, step(0.72, fract(aSeed * 13.7)));
+    float baseSize = mix(17.5, 35.0, step(0.72, fract(aSeed * 13.7)));
     float sizeBoost = 1.0 + influence * 0.85 + transitBell * 0.25;
-    gl_PointSize = clamp((baseSize * sizeBoost * uPixelRatio) / max(1.2, -mvPosition.z), 1.4, 18.0);
+    gl_PointSize = clamp((baseSize * sizeBoost * uPixelRatio) / max(1.2, -mvPosition.z), 1.5, 18.0);
 
     gl_Position = projectionMatrix * mvPosition;
   }
@@ -90,7 +90,7 @@ const PARTICLE_FRAGMENT_SHADER = /* glsl */ `
     vec3 tint = mix(uColorPrimary, uColorSecondary, clamp(vRole * 0.85 + pulse * 0.2, 0.0, 1.0));
     vec3 color = mix(tint, vec3(1.0), hotCenter * 0.65 + vEnergy * 0.28);
 
-    float depthFade = smoothstep(22.0, 4.0, vDepth);
+    float depthFade = smoothstep(24.0, 4.0, vDepth);
     float alpha = core * mix(0.45, 0.96, hotCenter) * depthFade;
 
     gl_FragColor = vec4(color * (1.05 + vEnergy * 0.45), alpha);
@@ -185,6 +185,11 @@ export class SpatialEngine {
   private gimbalRings: THREE.LineLoop[] = [];
   private ringMaterials: THREE.LineBasicMaterial[] = [];
 
+  // Shockwave pulse ring on stage transitions
+  private shockwaveRing: THREE.LineLoop;
+  private shockwaveMat: THREE.LineBasicMaterial;
+  private shockwaveProgress = 1;
+
   // Morphing Particles
   private formationsMap: Record<FormationId, Float32Array>;
   private particleGeometry: THREE.BufferGeometry;
@@ -203,9 +208,11 @@ export class SpatialEngine {
   private clock = new THREE.Clock();
   private targetStage = 0;
   private currentStage = 0;
+  private lastDiscreteStage = 0;
   private inspectMode = false;
+  private paused = false;
 
-  // Pointer & Orbit state
+  // Pointer, Touch-Spin & Orbit state
   private pointerNdc = new THREE.Vector2(0, 0);
   private pointerSmooth = new THREE.Vector2(0, 0);
   private pointerWorld = new THREE.Vector3(0, 0, 0);
@@ -213,9 +220,18 @@ export class SpatialEngine {
   private raycaster = new THREE.Raycaster();
   private dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 
+  // Interactive sculpture spin (works via horizontal drag on mobile 3D arena & desktop!)
+  private userSpinAngle = 0;
+  private spinVelocity = 0;
+  private isSpinningSculpture = false;
+  private lastSpinX = 0;
+
+  // Full 360 Orbit mode + 2-finger pinch zoom on mobile
   private isDraggingOrbit = false;
   private lastDragX = 0;
   private lastDragY = 0;
+  private pinchStartDist: number | null = null;
+  private pinchStartRadius = 6.2;
   private orbitTheta = 0.35;
   private orbitPhi = 1.38;
   private orbitRadius = 6.2;
@@ -243,10 +259,11 @@ export class SpatialEngine {
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isSmallMobile = width < 640;
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmallMobile ? 1.75 : 2);
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isSmallMobile,
       powerPreference: 'high-performance',
       alpha: false,
     });
@@ -258,9 +275,9 @@ export class SpatialEngine {
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x030408, 0.032);
+    this.scene.fog = new THREE.FogExp2(0x030408, 0.03);
 
-    this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
+    this.camera = new THREE.PerspectiveCamera(width < 768 ? 50 : 44, width / height, 0.1, 120);
     this.camera.position.copy(this.smoothCamPos);
 
     // Post-processing pipeline with subtle HDR bloom
@@ -270,14 +287,14 @@ export class SpatialEngine {
 
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(width, height),
-      0.56, // strength
-      0.46, // radius
-      0.24  // threshold
+      0.56,
+      0.46,
+      0.24
     );
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
 
-    // Detect software rasterizer (SwiftShader / Basic Render Driver) up front for instant 60fps fallback
+    // Detect software rasterizer up front for instant 60fps fallback
     const gl = this.renderer.getContext();
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const rendererInfo = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
@@ -356,7 +373,7 @@ export class SpatialEngine {
 
     // 3 Gimbal Astrolabe Telemetry Rings
     const ringRadii = [1.45, 2.28, 3.1];
-    const ringOpacities = [0.32, 0.2, 0.14];
+    const ringOpacities = [0.34, 0.22, 0.14];
     ringRadii.forEach((rad, rIdx) => {
       const segs = 96;
       const pts: THREE.Vector3[] = [];
@@ -376,6 +393,22 @@ export class SpatialEngine {
       this.gimbalRings.push(loop);
       this.ringMaterials.push(rMat);
     });
+
+    // Expanding Holographic Shockwave Ring triggered on chapter transitions
+    const swPts: THREE.Vector3[] = [];
+    for (let s = 0; s < 96; s++) {
+      const a = (s / 96) * Math.PI * 2;
+      swPts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+    }
+    const swGeo = new THREE.BufferGeometry().setFromPoints(swPts);
+    this.shockwaveMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0,
+    });
+    this.shockwaveRing = new THREE.LineLoop(swGeo, this.shockwaveMat);
+    this.shockwaveRing.rotation.x = 0.28;
+    this.sculptureGroup.add(this.shockwaveRing);
 
     // 3. Perspective Infinite Telemetry Floor Grid
     const gridGeo = new THREE.PlaneGeometry(70, 70, 1, 1);
@@ -426,19 +459,41 @@ export class SpatialEngine {
   }
 
   public setTargetStage(stageFloat: number): void {
-    this.targetStage = Math.max(0, Math.min(STAGES.length - 1, stageFloat));
+    const clamped = Math.max(0, Math.min(STAGES.length - 1, stageFloat));
+    const nextDiscrete = Math.round(clamped);
+    if (nextDiscrete !== this.lastDiscreteStage) {
+      this.lastDiscreteStage = nextDiscrete;
+      this.shockwaveProgress = 0;
+    }
+    this.targetStage = clamped;
   }
 
   public setInspectMode(enabled: boolean): void {
     this.inspectMode = enabled;
     if (enabled) {
-      this.orbitRadius = 6.2;
+      this.orbitRadius = this.camera.aspect < 1 ? 8.0 : 6.2;
+    }
+  }
+
+  public setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (!paused) {
+      this.clock.getDelta();
+      this.animate();
+    } else {
+      cancelAnimationFrame(this.rafId);
     }
   }
 
   public zoomOrbit(delta: number): void {
     if (!this.inspectMode) return;
-    this.orbitRadius = Math.max(3.1, Math.min(12.5, this.orbitRadius + delta * 0.0045));
+    this.orbitRadius = Math.max(3.1, Math.min(13.5, this.orbitRadius + delta * 0.0045));
+  }
+
+  public nudgeSpin(deltaX: number): void {
+    this.spinVelocity += deltaX * 0.0042;
+    this.pointerActive = 1;
   }
 
   private updateFormationBuffers(formA: FormationId, formB: FormationId): void {
@@ -470,26 +525,72 @@ export class SpatialEngine {
       this.lastDragY = e.clientY;
       this.orbitTheta -= dx * 0.0065;
       this.orbitPhi = Math.max(0.28, Math.min(Math.PI - 0.28, this.orbitPhi - dy * 0.0065));
+    } else if (!this.inspectMode && this.isSpinningSculpture) {
+      const dx = e.clientX - this.lastSpinX;
+      this.lastSpinX = e.clientX;
+      this.spinVelocity = dx * 0.011;
+      this.userSpinAngle += dx * 0.0075;
     }
   };
 
   private onPointerDown = (e: PointerEvent): void => {
-    if (!this.inspectMode) return;
-    this.isDraggingOrbit = true;
-    this.lastDragX = e.clientX;
-    this.lastDragY = e.clientY;
+    const w = window.innerWidth || 1;
+    const h = window.innerHeight || 1;
+    this.pointerNdc.x = (e.clientX / w) * 2 - 1;
+    this.pointerNdc.y = -(e.clientY / h) * 2 + 1;
+    this.pointerActive = 1;
+
+    if (this.inspectMode) {
+      this.isDraggingOrbit = true;
+      this.lastDragX = e.clientX;
+      this.lastDragY = e.clientY;
+    } else if (e.target === this.renderer.domElement) {
+      this.isSpinningSculpture = true;
+      this.lastSpinX = e.clientX;
+    }
   };
 
   private onPointerUp = (): void => {
     this.isDraggingOrbit = false;
+    this.isSpinningSculpture = false;
+  };
+
+  private onTouchStart = (e: TouchEvent): void => {
+    if (e.touches.length === 2 && this.inspectMode) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      this.pinchStartDist = Math.hypot(dx, dy);
+      this.pinchStartRadius = this.orbitRadius;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      this.pointerNdc.x = (t.clientX / (window.innerWidth || 1)) * 2 - 1;
+      this.pointerNdc.y = -(t.clientY / (window.innerHeight || 1)) * 2 + 1;
+      this.pointerActive = 1;
+    }
+  };
+
+  private onTouchMove = (e: TouchEvent): void => {
+    if (e.touches.length === 2 && this.inspectMode && this.pinchStartDist) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const scale = this.pinchStartDist / Math.max(20, dist);
+      this.orbitRadius = Math.max(3.2, Math.min(13.5, this.pinchStartRadius * scale));
+    }
+  };
+
+  private onTouchEnd = (): void => {
+    this.pinchStartDist = null;
   };
 
   private onResize = (): void => {
     if (!this.container) return;
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isSmallMobile = w < 640;
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmallMobile ? 1.75 : 2);
 
+    this.camera.fov = w < 768 ? 50 : 44;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
 
@@ -504,10 +605,14 @@ export class SpatialEngine {
     window.addEventListener('pointermove', this.onPointerMove, { passive: true });
     window.addEventListener('pointerdown', this.onPointerDown, { passive: true });
     window.addEventListener('pointerup', this.onPointerUp, { passive: true });
+    window.addEventListener('touchstart', this.onTouchStart, { passive: true });
+    window.addEventListener('touchmove', this.onTouchMove, { passive: true });
+    window.addEventListener('touchend', this.onTouchEnd, { passive: true });
     window.addEventListener('resize', this.onResize);
   }
 
   private animate = (): void => {
+    if (this.paused) return;
     this.rafId = requestAnimationFrame(this.animate);
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
@@ -549,38 +654,76 @@ export class SpatialEngine {
     (this.fresnelMaterial.uniforms.uRimSecondary.value as THREE.Color).copy(this.colorSecondary);
     (this.gridMaterial.uniforms.uGridColor.value as THREE.Color).copy(this.colorPrimary);
     this.cageMaterial.color.copy(this.colorPrimary);
+    this.shockwaveMat.color.copy(this.colorPrimary);
     this.ringMaterials.forEach((rm, idx) => {
       rm.color.copy(idx % 2 === 0 ? this.colorPrimary : this.colorSecondary);
     });
 
-    // Smooth pointer parallax
+    // Expanding shockwave ring animation
+    if (this.shockwaveProgress < 1) {
+      this.shockwaveProgress = Math.min(1, this.shockwaveProgress + dt * 1.15);
+      const easeOut = 1 - Math.pow(1 - this.shockwaveProgress, 3);
+      const rad = 0.8 + easeOut * 4.8;
+      this.shockwaveRing.scale.setScalar(rad);
+      this.shockwaveMat.opacity = (1 - easeOut) * 0.58;
+    } else {
+      this.shockwaveMat.opacity = 0;
+    }
+
+    // Smooth pointer parallax + user touch/drag spin momentum
     this.pointerSmooth.lerp(this.pointerNdc, 1 - Math.exp(-7.0 * dt));
     this.pointerActive = Math.max(0, this.pointerActive - dt * 0.35);
 
-    // Sculpture layout offset so 3D centerpiece complements left/right glass narrative cards
-    const isDesktop = this.camera.aspect >= 1.12;
-    const alignOffset = (align: 'center' | 'left' | 'right'): [number, number] => {
-      if (this.inspectMode) return [0, 0];
+    if (!this.isSpinningSculpture) {
+      this.userSpinAngle += this.spinVelocity;
+      this.spinVelocity *= Math.pow(0.06, dt); // silky rotational inertia decay
+    }
+
+    // Responsive Sculpture Framing:
+    // - Desktop (aspect >= 1.05): sculpture sits on opposite side of left/right glass card
+    // - Mobile Portrait (aspect < 1.05): Story & Flagship cards dock to the bottom half,
+    //   so sculpture elevates cleanly into the unobstructed Top 42% Hologram Window!
+    const aspect = this.camera.aspect;
+    const isDesktop = aspect >= 1.05;
+
+    const stageOffset = (s: (typeof STAGES)[number]): [number, number, number] => {
+      if (this.inspectMode) return [0, 0, 1];
       if (!isDesktop) {
-        return [0, align === 'center' ? 0.25 : 1.15];
+        if (s.kind === 'story' || s.kind === 'flagship') {
+          // Elevate into upper 42% hologram window on portrait phones & scale to fit narrow width
+          return [0, 2.05, 0.72];
+        }
+        if (s.kind === 'hero') {
+          return [0, 0.35, 0.82];
+        }
+        if (s.kind === 'contact') {
+          return [0, 0.15, 0.78];
+        }
+        return [0, 0, 0.85];
       }
-      if (align === 'left') return [1.95, 0.05];
-      if (align === 'right') return [-1.95, 0.05];
-      return [0, 0];
+      if (s.alignment === 'left') return [1.95, 0.05, 1];
+      if (s.alignment === 'right') return [-1.95, 0.05, 1];
+      return [0, 0, 1];
     };
 
-    const [offAx, offAy] = alignOffset(stageA.alignment);
-    const [offBx, offBy] = alignOffset(stageB.alignment);
+    const [offAx, offAy, scA] = stageOffset(stageA);
+    const [offBx, offBy, scB] = stageOffset(stageB);
     const targetGroupX = THREE.MathUtils.lerp(offAx, offBx, fract);
     const targetGroupY = THREE.MathUtils.lerp(offAy, offBy, fract);
+    const targetGroupScale = THREE.MathUtils.lerp(scA, scB, fract);
 
     this.sculptureGroup.position.x +=
       (targetGroupX - this.sculptureGroup.position.x) * (1 - Math.exp(-5.5 * dt));
     this.sculptureGroup.position.y +=
       (targetGroupY - this.sculptureGroup.position.y) * (1 - Math.exp(-5.5 * dt));
 
-    // Gentle continuous rotation of sculpture + pointer tilt
-    this.sculptureGroup.rotation.y = elapsed * 0.14 + this.pointerSmooth.x * 0.22;
+    const curGrpScale = this.sculptureGroup.scale.x;
+    this.sculptureGroup.scale.setScalar(
+      curGrpScale + (targetGroupScale - curGrpScale) * (1 - Math.exp(-5.5 * dt))
+    );
+
+    // Continuous rotation + interactive user touch/mouse spin + pointer tilt
+    this.sculptureGroup.rotation.y = elapsed * 0.15 + this.userSpinAngle + this.pointerSmooth.x * 0.22;
     this.sculptureGroup.rotation.x = Math.sin(elapsed * 0.25) * 0.06 - this.pointerSmooth.y * 0.14;
 
     // Core scale & gimbal counter-rotations
@@ -607,17 +750,19 @@ export class SpatialEngine {
       );
       this.tmpCamTarget.set(0, 0, 0);
     } else {
-      const mobilePullback = isDesktop ? 1.0 : 1.24;
+      const mobilePullback = isDesktop ? 1.0 : Math.min(1.48, 1.05 / Math.max(0.45, aspect) * 0.62 + 0.52);
       this.tmpCamPos.set(
-        THREE.MathUtils.lerp(stageA.cameraPos[0], stageB.cameraPos[0], fract) * (isDesktop ? 0.55 : 0.25) +
-          this.pointerSmooth.x * 0.45,
-        THREE.MathUtils.lerp(stageA.cameraPos[1], stageB.cameraPos[1], fract) +
-          this.pointerSmooth.y * 0.32,
+        THREE.MathUtils.lerp(stageA.cameraPos[0], stageB.cameraPos[0], fract) * (isDesktop ? 0.55 : 0.18) +
+          this.pointerSmooth.x * (isDesktop ? 0.45 : 0.2),
+        THREE.MathUtils.lerp(stageA.cameraPos[1], stageB.cameraPos[1], fract) * (isDesktop ? 1.0 : 0.45) +
+          this.pointerSmooth.y * (isDesktop ? 0.32 : 0.15),
         THREE.MathUtils.lerp(stageA.cameraPos[2], stageB.cameraPos[2], fract) * mobilePullback
       );
       this.tmpCamTarget.set(
         this.sculptureGroup.position.x * 0.28,
-        THREE.MathUtils.lerp(stageA.cameraTarget[1], stageB.cameraTarget[1], fract),
+        isDesktop
+          ? THREE.MathUtils.lerp(stageA.cameraTarget[1], stageB.cameraTarget[1], fract)
+          : 0.15,
         0
       );
     }
@@ -627,7 +772,7 @@ export class SpatialEngine {
     this.camera.position.copy(this.smoothCamPos);
     this.camera.lookAt(this.smoothCamTarget);
 
-    // Raycast cursor into sculpture local coordinates for particle magnetic ripple
+    // Raycast cursor/finger into sculpture local coordinates for particle magnetic ripple
     this.raycaster.setFromCamera(this.pointerSmooth, this.camera);
     this.dragPlane.setFromNormalAndCoplanarPoint(
       this.camera.getWorldDirection(new THREE.Vector3()).negate(),
@@ -680,12 +825,16 @@ export class SpatialEngine {
     window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerdown', this.onPointerDown);
     window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('touchstart', this.onTouchStart);
+    window.removeEventListener('touchmove', this.onTouchMove);
+    window.removeEventListener('touchend', this.onTouchEnd);
     window.removeEventListener('resize', this.onResize);
 
     this.particleGeometry.dispose();
     this.particleMaterial.dispose();
     this.fresnelMaterial.dispose();
     this.cageMaterial.dispose();
+    this.shockwaveMat.dispose();
     this.gridMaterial.dispose();
     this.composer.dispose();
     this.renderer.dispose();

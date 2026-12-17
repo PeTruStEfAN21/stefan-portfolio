@@ -61,7 +61,7 @@ export function BootOverlay({ onComplete }: BootOverlayProps) {
           </p>
           {progress > 28 && (
             <p className="flex justify-between">
-              <span>&gt; MOUNTING 15 ENGINEERED SYSTEMS (FMI.UNIBUC)</span>
+              <span>&gt; MOUNTING 14 ENGINEERED SYSTEMS (FMI.UNIBUC)</span>
               <span className="text-emerald-400">OK</span>
             </p>
           )}
